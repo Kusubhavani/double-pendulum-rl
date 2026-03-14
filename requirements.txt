@@ -1,0 +1,12 @@
+﻿numpy
+pygame
+pymunk
+gymnasium
+stable-baselines3[extra]
+torch
+pandas
+matplotlib
+imageio
+tensorboard
+tqdm
+rich

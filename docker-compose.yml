@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  train-baseline:
+    build: .
+    container_name: double-pendulum-train-baseline
+    volumes:
+      - .:/app
+    command: python train.py --timesteps 200000 --reward_type baseline --save_path models/ppo_baseline
+    stdin_open: true
+    tty: true
+
+  train-shaped:
+    build: .
+    container_name: double-pendulum-train-shaped
+    volumes:
+      - .:/app
+    command: python train.py --timesteps 200000 --reward_type shaped --save_path models/ppo_shaped
+    stdin_open: true
+    tty: true
+
+  evaluate:
+    build: .
+    container_name: double-pendulum-evaluate
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - LIBGL_ALWAYS_SOFTWARE=1  # For headless environments
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - .:/app
+    command: python evaluate.py --model_path models/ppo_shaped.zip --episodes 3
+    stdin_open: true
+    tty: true
+
+  evaluate-baseline:
+    build: .
+    container_name: double-pendulum-evaluate-baseline
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - LIBGL_ALWAYS_SOFTWARE=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - .:/app
+    command: python evaluate.py --model_path models/ppo_baseline.zip --episodes 3
+    stdin_open: true
+    tty: true
+
+  plot:
+    build: .
+    container_name: double-pendulum-plot
+    volumes:
+      - .:/app
+    command: python plot_results.py
+    stdin_open: true
+    tty: true
